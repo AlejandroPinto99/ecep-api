@@ -10,11 +10,12 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 
 // Obtener todos los municipios.
-export const getMunicipios = async (req, res) =>  {
+export async function getMunicipios(req, res) {
     try {
-        const { data, error } = await supabase
+        const { data } = await supabase
         .from('municipios')
         .select('*')
+        console.log({ data })
         res.json(data)
     } catch (error) {
         return res.status(500).json('Ha ocurrido un error');
