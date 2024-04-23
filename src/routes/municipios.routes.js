@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { createClient } from "@supabase/supabase-js";
+
 // Controllers
 import {
     getMunicipios,
