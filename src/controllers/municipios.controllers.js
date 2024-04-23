@@ -1,4 +1,5 @@
 import { pool } from '../db.js';
+import { createClient } from "@supabase/supabase-js";
 
 //INVESTIGAR MANEJO DE ERROR CON "EXPRESS PROMISE ROUTER"
 
