@@ -5,13 +5,15 @@ import {
     createPatient,
     updatePatient,
     deletePatient,
+    getPatientById
 } from '../controllers/patients.controllers.js';
 
 const router = Router();
 
 router.get('/patients', getPatients);
 router.post('/patients', createPatient);
-router.patch('/patients/:id', updatePatient);
+router.put('/patients/:id', updatePatient);
 router.delete('/patients/:id', deletePatient);
+router.get('/patients/:id', getPatientById);
 
 export default router;
