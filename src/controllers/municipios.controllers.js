@@ -9,7 +9,7 @@ export const getMunicipios = async (req, res) => {
     }
 
     const [rows] = await pool.query(
-      "SELECT * FROM municipios WHERE departamento = ?",
+      "SELECT * FROM municipios WHERE id_departamento = ?",
       [id_departamento],
     );
 

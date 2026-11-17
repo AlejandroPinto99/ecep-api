@@ -2,11 +2,17 @@ import { Router } from 'express';
 
 // Controllers
 import {
-    getMunicipios,
-} from '../controllers/municipios.controllers.js';
+    createPerinatalHistory,
+    updatePerinatalHistory,
+    getPerinatalHistoryByPatientId,
+    deletePerinatalHistory,
+} from '../controllers/perinatal_history.controllers.js';
 
 const router = Router();
 
-router.get('/municipios', getMunicipios);
+router.post('/antecedentes_perinatales', createPerinatalHistory);
+router.put('/antecedentes_perinatales/:patient_id', updatePerinatalHistory);
+router.get('/antecedentes_perinatales/:patient_id', getPerinatalHistoryByPatientId);
+router.delete('/antecedentes_perinatales/:patient_id', deletePerinatalHistory);
 
 export default router;

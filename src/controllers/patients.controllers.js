@@ -20,8 +20,7 @@ export const getPatients = async (req, res) => {
             segundo_nombre,
             tercer_nombre,
             primer_apellido,
-            segundo_apellido,
-            tercer_apellido
+            segundo_apellido
         )) LIKE LOWER(?)
         `;
 
@@ -67,8 +66,6 @@ export const createPatient = async (req, res) => {
       fecha_nacimiento,
       sexo,
       numero_contacto,
-      departamento,
-      municipio,
       distrito,
       direccion,
       hospital_nacimiento,
@@ -76,42 +73,40 @@ export const createPatient = async (req, res) => {
       nombres_madre,
     } = req.body;
 
-    // Generar fecha_creacion con la fecha actual
-    const fecha_creacion = new Date().toISOString().split("T")[0];
+    // La tabla no tiene tercer_apellido: se concatena con segundo_apellido
+    const segundo_apellido_final =
+      [segundo_apellido, tercer_apellido].filter(Boolean).join(" ") || null;
+
+    // numero_expediente es NOT NULL/único y nadie lo captura en el formulario
+    const numero_expediente = `EXP-${Date.now()}`;
 
     const [rows] = await pool.query(
       `INSERT INTO pacientes (
+                numero_expediente,
                 primer_nombre,
                 segundo_nombre,
                 tercer_nombre,
                 primer_apellido,
                 segundo_apellido,
-                tercer_apellido,
                 fecha_nacimiento,
                 sexo,
                 numero_contacto,
-                fecha_creacion,
-                departamento,
-                municipio,
-                distrito,
+                id_distrito,
                 direccion,
-                hospital_nacimiento,
+                id_hospital_nacimiento,
                 nombres_padre,
                 nombres_madre
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
+        numero_expediente,
         primer_nombre,
         segundo_nombre,
         tercer_nombre,
         primer_apellido,
-        segundo_apellido,
-        tercer_apellido,
+        segundo_apellido_final,
         fecha_nacimiento,
         sexo,
         numero_contacto,
-        fecha_creacion,
-        departamento,
-        municipio,
         distrito,
         direccion,
         hospital_nacimiento,
@@ -122,6 +117,7 @@ export const createPatient = async (req, res) => {
 
     res.send({
       id: rows.insertId,
+      numero_expediente,
       primer_nombre,
       primer_apellido,
     });
@@ -145,28 +141,28 @@ export const updatePatient = async (req, res) => {
       fecha_nacimiento,
       sexo,
       numero_contacto,
-      departamento,
-      municipio,
       distrito,
       direccion,
       hospital_nacimiento,
       nombres_padre,
       nombres_madre,
     } = req.body.data.patientData;
+
+    // La tabla no tiene tercer_apellido: se concatena con segundo_apellido
+    const segundo_apellido_final =
+      [segundo_apellido, tercer_apellido].filter(Boolean).join(" ") || null;
+
     const [result] = await pool.query(
-      "UPDATE pacientes SET primer_nombre = IFNULL(?, primer_nombre), segundo_nombre = IFNULL(?, segundo_nombre), tercer_nombre = IFNULL(?, tercer_nombre), primer_apellido = IFNULL(?, primer_apellido), segundo_apellido = IFNULL(?, segundo_apellido), tercer_apellido = IFNULL(?, tercer_apellido), fecha_nacimiento = IFNULL(?, fecha_nacimiento), sexo = IFNULL(?, sexo), numero_contacto = IFNULL(?, numero_contacto), departamento = IFNULL(?, departamento), municipio = IFNULL(?, municipio), distrito = IFNULL(?, distrito), direccion = IFNULL(?, direccion), hospital_nacimiento = IFNULL(?, hospital_nacimiento), nombres_padre = IFNULL(?, nombres_padre), nombres_madre = IFNULL(?, nombres_madre) WHERE id_paciente = ?",
+      "UPDATE pacientes SET primer_nombre = IFNULL(?, primer_nombre), segundo_nombre = IFNULL(?, segundo_nombre), tercer_nombre = IFNULL(?, tercer_nombre), primer_apellido = IFNULL(?, primer_apellido), segundo_apellido = IFNULL(?, segundo_apellido), fecha_nacimiento = IFNULL(?, fecha_nacimiento), sexo = IFNULL(?, sexo), numero_contacto = IFNULL(?, numero_contacto), id_distrito = IFNULL(?, id_distrito), direccion = IFNULL(?, direccion), id_hospital_nacimiento = IFNULL(?, id_hospital_nacimiento), nombres_padre = IFNULL(?, nombres_padre), nombres_madre = IFNULL(?, nombres_madre) WHERE id_paciente = ?",
       [
         primer_nombre,
         segundo_nombre,
         tercer_nombre,
         primer_apellido,
-        segundo_apellido,
-        tercer_apellido,
+        segundo_apellido_final,
         fecha_nacimiento,
         sexo,
         numero_contacto,
-        departamento,
-        municipio,
         distrito,
         direccion,
         hospital_nacimiento,
@@ -239,10 +235,10 @@ export const getPatientById = async (req, res) => {
       ) AS distrito
 
       FROM pacientes p
-      LEFT JOIN hospitales h ON p.hospital_nacimiento = h.id_hospital
-      LEFT JOIN municipios m ON p.municipio = m.id_municipio
-      LEFT JOIN departamentos d ON m.departamento = d.id_departamento
-      LEFT JOIN distritos di ON p.distrito = di.id_distrito
+      LEFT JOIN hospitales h ON p.id_hospital_nacimiento = h.id_hospital
+      LEFT JOIN distritos di ON p.id_distrito = di.id_distrito
+      LEFT JOIN municipios m ON di.id_municipio = m.id_municipio
+      LEFT JOIN departamentos d ON m.id_departamento = d.id_departamento
       WHERE p.id_paciente = ?`,
       [id],
     );
@@ -261,6 +257,5 @@ export const getPatientById = async (req, res) => {
     res.status(500).json({
       message: "Ha ocurrido un error",
     });
-  }
-  22;
+  };
 };
