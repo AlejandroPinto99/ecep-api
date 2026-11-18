@@ -37,7 +37,31 @@ INSERT INTO parametros_historial_enfermedades (titulo, codigo_cie10, orden_panta
   ('Trastorno por déficit de atención e hiperactividad', 'F90', 26, 1),
   ('Retraso del desarrollo psicomotor', 'F88', 27, 1),
   ('Fiebre reumática', 'I00', 28, 1),
-  ('Tuberculosis', 'A16', 29, 1)
+  ('Tuberculosis', 'A16', 29, 1),
+  -- Antecedentes que registraba el expediente en Access (migración)
+  ('Rubéola', 'B06', 30, 1),
+  ('Parotiditis (paperas)', 'B26', 31, 1),
+  ('Difteria', 'A36', 32, 1),
+  ('Amebiasis', 'A06', 33, 1),
+  ('Ictericia neonatal', 'P59', 34, 1),
+  ('Cianosis', 'R23.0', 35, 1),
+  ('Infección respiratoria superior', 'J06', 36, 1),
+  ('Diarrea / gastroenteritis', 'A09', 37, 1),
+  ('Apendicitis', 'K35', 38, 1),
+  -- Antecedentes pediátricos frecuentes (AIEPI-OPS / AAP)
+  ('Dengue', 'A97', 39, 1),
+  ('Hepatitis A', 'B15', 40, 1),
+  ('Tos ferina', 'A37', 41, 1),
+  ('Sinusitis', 'J32', 42, 1),
+  ('Dermatitis del pañal', 'L22', 43, 1),
+  ('Displasia del desarrollo de cadera', 'Q65', 44, 1),
+  ('Hernia inguinal', 'K40', 45, 1),
+  ('Hernia umbilical', 'K42', 46, 1),
+  ('Criptorquidia', 'Q53', 47, 1),
+  ('Fimosis', 'N47', 48, 1),
+  ('Enfermedad de Kawasaki', 'M30.3', 49, 1),
+  ('Pie plano', 'M21.4', 50, 1),
+  ('Escabiosis', 'B86', 51, 1)
 ON DUPLICATE KEY UPDATE
   codigo_cie10 = VALUES(codigo_cie10),
   orden_pantalla = VALUES(orden_pantalla),
