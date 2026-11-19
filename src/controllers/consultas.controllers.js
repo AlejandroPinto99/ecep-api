@@ -11,6 +11,12 @@ const toNumber = (value) => (value === null ? null : Number(value));
 // El formulario manda solo el día (YYYY-MM-DD). En ese caso se completa la hora
 // en SQL para no dejar todas las consultas a las 00:00: al crear, la hora actual;
 // al editar, la hora que ya tenía la consulta.
+// Frecuencia respiratoria: entero >= 0 o vacío (no se tomó)
+const errorFrecuenciaRespiratoria = (value) =>
+  value === null || /^\d+$/.test(String(value))
+    ? null
+    : "La frecuencia respiratoria debe ser un número entero no negativo";
+
 const esSoloFecha = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
 
 // Columnas planas de la tabla consultas a partir del payload agrupado en secciones
@@ -28,6 +34,7 @@ const mapConsultaBody = (body = {}) => {
     circunferencia_cefalica_cm: toNull(examen.circunferencia_cefalica_cm),
     temperatura_c: toNull(examen.temperatura_c),
     frecuencia_cardiaca: toNull(examen.frecuencia_cardiaca),
+    frecuencia_respiratoria: toNull(examen.frecuencia_respiratoria),
     diagnostico: toNull(resultados.diagnostico),
     tratamiento: toNull(resultados.tratamiento),
     // Solo se guardan las revisiones que traen observación
@@ -66,6 +73,7 @@ const shapeConsulta = (row, revisiones = [], examenes_laboratorio = []) => ({
     circunferencia_cefalica_cm: toNumber(row.circunferencia_cefalica_cm),
     temperatura_c: toNumber(row.temperatura_c),
     frecuencia_cardiaca: row.frecuencia_cardiaca,
+    frecuencia_respiratoria: row.frecuencia_respiratoria,
     edad_meses: row.edad_meses,
     revisiones,
   },
@@ -319,6 +327,8 @@ export const createConsulta = async (req, res) => {
       .status(400)
       .json("El paciente y el motivo de la consulta son obligatorios");
   }
+  const errorFr = errorFrecuenciaRespiratoria(c.frecuencia_respiratoria);
+  if (errorFr) return res.status(400).json(errorFr);
 
   const fechaSql = esSoloFecha(c.fecha_consulta)
     ? "TIMESTAMP(?, CURTIME())"
@@ -340,6 +350,7 @@ export const createConsulta = async (req, res) => {
         circunferencia_cefalica_cm,
         temperatura_c,
         frecuencia_cardiaca,
+        frecuencia_respiratoria,
         edad_meses,
         diagnostico,
         tratamiento
@@ -347,7 +358,7 @@ export const createConsulta = async (req, res) => {
       SELECT
         p.id_paciente,
         ${fechaSql},
-        ?, ?, ?, ?, ?, ?, ?,
+        ?, ?, ?, ?, ?, ?, ?, ?,
         TIMESTAMPDIFF(MONTH, p.fecha_nacimiento, ${fechaSql}),
         ?, ?
       FROM pacientes p
@@ -361,6 +372,7 @@ export const createConsulta = async (req, res) => {
         c.circunferencia_cefalica_cm,
         c.temperatura_c,
         c.frecuencia_cardiaca,
+        c.frecuencia_respiratoria,
         c.fecha_consulta,
         c.diagnostico,
         c.tratamiento,
@@ -400,6 +412,8 @@ export const updateConsulta = async (req, res) => {
   if (!c.motivo_consulta) {
     return res.status(400).json("El motivo de la consulta es obligatorio");
   }
+  const errorFr = errorFrecuenciaRespiratoria(c.frecuencia_respiratoria);
+  if (errorFr) return res.status(400).json(errorFr);
 
   const fechaSql = esSoloFecha(c.fecha_consulta)
     ? "TIMESTAMP(?, TIME(fecha_consulta))"
@@ -419,6 +433,7 @@ export const updateConsulta = async (req, res) => {
         circunferencia_cefalica_cm = ?,
         temperatura_c = ?,
         frecuencia_cardiaca = ?,
+        frecuencia_respiratoria = ?,
         -- Se recalcula con la fecha de consulta ya actualizada (MySQL asigna en orden)
         edad_meses = (
           SELECT TIMESTAMPDIFF(MONTH, p.fecha_nacimiento, fecha_consulta)
@@ -437,6 +452,7 @@ export const updateConsulta = async (req, res) => {
         c.circunferencia_cefalica_cm,
         c.temperatura_c,
         c.frecuencia_cardiaca,
+        c.frecuencia_respiratoria,
         c.diagnostico,
         c.tratamiento,
         id,
