@@ -8,6 +8,11 @@ const toNull = (value) =>
 
 const toNumber = (value) => (value === null ? null : Number(value));
 
+// El formulario manda solo el día (YYYY-MM-DD). En ese caso se completa la hora
+// en SQL para no dejar todas las consultas a las 00:00: al crear, la hora actual;
+// al editar, la hora que ya tenía la consulta.
+const esSoloFecha = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
+
 // Columnas planas de la tabla consultas a partir del payload agrupado en secciones
 const mapConsultaBody = (body = {}) => {
   const datos = body.datos_consulta || {};
@@ -303,7 +308,7 @@ export const getConsultaById = async (req, res) => {
 };
 
 // Crea una consulta con su examen físico y revisiones en una sola transacción.
-// Si no se manda fecha_consulta se usa la actual. edad_meses NO se recibe:
+// Si no se manda fecha_consulta se usa la actual (solo el día: con la hora actual). edad_meses NO se recibe:
 // siempre se calcula con la fecha de nacimiento del paciente y la de la consulta.
 export const createConsulta = async (req, res) => {
   const { id_paciente } = req.body;
@@ -314,6 +319,10 @@ export const createConsulta = async (req, res) => {
       .status(400)
       .json("El paciente y el motivo de la consulta son obligatorios");
   }
+
+  const fechaSql = esSoloFecha(c.fecha_consulta)
+    ? "TIMESTAMP(?, CURTIME())"
+    : "COALESCE(?, NOW())";
 
   const conn = await pool.getConnection();
   try {
@@ -337,9 +346,9 @@ export const createConsulta = async (req, res) => {
       )
       SELECT
         p.id_paciente,
-        COALESCE(?, NOW()),
+        ${fechaSql},
         ?, ?, ?, ?, ?, ?, ?,
-        TIMESTAMPDIFF(MONTH, p.fecha_nacimiento, COALESCE(?, NOW())),
+        TIMESTAMPDIFF(MONTH, p.fecha_nacimiento, ${fechaSql}),
         ?, ?
       FROM pacientes p
       WHERE p.id_paciente = ?`,
@@ -392,13 +401,17 @@ export const updateConsulta = async (req, res) => {
     return res.status(400).json("El motivo de la consulta es obligatorio");
   }
 
+  const fechaSql = esSoloFecha(c.fecha_consulta)
+    ? "TIMESTAMP(?, TIME(fecha_consulta))"
+    : "IFNULL(?, fecha_consulta)";
+
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
 
     const [result] = await conn.query(
       `UPDATE consultas SET
-        fecha_consulta = IFNULL(?, fecha_consulta),
+        fecha_consulta = ${fechaSql},
         motivo_consulta = ?,
         signos_sintomas = ?,
         peso_lb = ?,
