@@ -10,6 +10,7 @@ import historialEnfermedadesRouter from './routes/historial_enfermedades.routes.
 import sustanciasIngeridasRouter from './routes/sustancias_ingeridas.routes.js';
 import consultasRouter from './routes/consultas.routes.js';
 import vacunasRouter from './routes/vacunas.routes.js';
+import dashboardRouter from './routes/dashboard.routes.js';
 import cors from 'cors';
 
 const app = express();
@@ -27,6 +28,7 @@ app.use(historialEnfermedadesRouter);
 app.use(sustanciasIngeridasRouter);
 app.use(consultasRouter);
 app.use(vacunasRouter);
+app.use(dashboardRouter);
 
 app.use((req, res, next) => {
     res.status(404).json({

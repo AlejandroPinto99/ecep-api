@@ -30,12 +30,15 @@ export const getPatients = async (req, res) => {
       [pattern],
     );
 
-    // datos paginados
-    const [rows] = await pool.query(`SELECT * ${baseQuery} LIMIT ? OFFSET ?`, [
-      pattern,
-      limit,
-      offset,
-    ]);
+    // datos paginados (los registrados más recientemente primero)
+    const [rows] = await pool.query(
+      `SELECT * ${baseQuery} ORDER BY id_paciente DESC LIMIT ? OFFSET ?`,
+      [
+        pattern,
+        limit,
+        offset,
+      ],
+    );
 
     res.json({
       data: rows,
