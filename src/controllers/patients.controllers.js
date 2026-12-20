@@ -1,5 +1,12 @@
 import { pool } from "../db.js";
 
+// Campos opcionales de texto: cadena vacía o ausente se guarda como NULL
+const opcional = (valor) => {
+  if (valor === undefined || valor === null) return null;
+  const limpio = String(valor).trim();
+  return limpio === "" ? null : limpio;
+};
+
 //INVESTIGAR MANEJO DE ERROR CON "EXPRESS PROMISE ROUTER"
 
 // Obtener todos los pacientes de la tabla de paciente.
@@ -74,6 +81,8 @@ export const createPatient = async (req, res) => {
       hospital_nacimiento,
       nombres_padre,
       nombres_madre,
+      correo_facturacion,
+      dui_responsable,
     } = req.body;
 
     // La tabla no tiene tercer_apellido: se concatena con segundo_apellido
@@ -98,8 +107,10 @@ export const createPatient = async (req, res) => {
                 direccion,
                 id_hospital_nacimiento,
                 nombres_padre,
-                nombres_madre
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+                nombres_madre,
+                correo_facturacion,
+                dui_responsable
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
       [
         numero_expediente,
         primer_nombre,
@@ -115,6 +126,8 @@ export const createPatient = async (req, res) => {
         hospital_nacimiento,
         nombres_padre,
         nombres_madre,
+        opcional(correo_facturacion),
+        opcional(dui_responsable),
       ],
     );
 
@@ -149,6 +162,8 @@ export const updatePatient = async (req, res) => {
       hospital_nacimiento,
       nombres_padre,
       nombres_madre,
+      correo_facturacion,
+      dui_responsable,
     } = req.body.data.patientData;
 
     // La tabla no tiene tercer_apellido: se concatena con segundo_apellido
@@ -156,7 +171,7 @@ export const updatePatient = async (req, res) => {
       [segundo_apellido, tercer_apellido].filter(Boolean).join(" ") || null;
 
     const [result] = await pool.query(
-      "UPDATE pacientes SET primer_nombre = IFNULL(?, primer_nombre), segundo_nombre = IFNULL(?, segundo_nombre), tercer_nombre = IFNULL(?, tercer_nombre), primer_apellido = IFNULL(?, primer_apellido), segundo_apellido = IFNULL(?, segundo_apellido), fecha_nacimiento = IFNULL(?, fecha_nacimiento), sexo = IFNULL(?, sexo), numero_contacto = IFNULL(?, numero_contacto), id_distrito = IFNULL(?, id_distrito), direccion = IFNULL(?, direccion), id_hospital_nacimiento = IFNULL(?, id_hospital_nacimiento), nombres_padre = IFNULL(?, nombres_padre), nombres_madre = IFNULL(?, nombres_madre) WHERE id_paciente = ?",
+      "UPDATE pacientes SET primer_nombre = IFNULL(?, primer_nombre), segundo_nombre = IFNULL(?, segundo_nombre), tercer_nombre = IFNULL(?, tercer_nombre), primer_apellido = IFNULL(?, primer_apellido), segundo_apellido = IFNULL(?, segundo_apellido), fecha_nacimiento = IFNULL(?, fecha_nacimiento), sexo = IFNULL(?, sexo), numero_contacto = IFNULL(?, numero_contacto), id_distrito = IFNULL(?, id_distrito), direccion = IFNULL(?, direccion), id_hospital_nacimiento = IFNULL(?, id_hospital_nacimiento), nombres_padre = IFNULL(?, nombres_padre), nombres_madre = IFNULL(?, nombres_madre), correo_facturacion = IF(?, ?, correo_facturacion), dui_responsable = IF(?, ?, dui_responsable) WHERE id_paciente = ?",
       [
         primer_nombre,
         segundo_nombre,
@@ -171,6 +186,12 @@ export const updatePatient = async (req, res) => {
         hospital_nacimiento,
         nombres_padre,
         nombres_madre,
+        // Solo se tocan si vienen en el payload; así se pueden vaciar desde el
+        // formulario sin afectar a quien no los envíe.
+        correo_facturacion !== undefined,
+        opcional(correo_facturacion),
+        dui_responsable !== undefined,
+        opcional(dui_responsable),
         id,
       ],
     );
